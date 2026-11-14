@@ -12,6 +12,30 @@ O Mapa dos Ipês é um MVP de ciência cidadã para mapear árvores, registrar o
 
 Uma **árvore** é uma entidade persistente, enquanto cada **observação** é um evento temporal. Aprovação para exibição pública não constitui, por si só, validação botânica ou científica.
 
+## Apresentação visual
+
+![Imagem de apresentação do Mapa dos Ipês, recurso gráfico existente no aplicativo](public/og.png)
+
+O projeto combina um mapa participativo com o registro e a revisão de observações botânicas. As fotografias abaixo são **referências ilustrativas do guia de espécies**, não registros enviados por moradores de Goiânia nem evidências de floração atual. Os créditos e licenças individuais estão em [Fontes visuais](docs/guia/FONTES_VISUAIS.md) e [Licenças](docs/guia/LICENCAS.md).
+
+| Ipê-amarelo — flor | Ipê-rosa — flor | Ipê-roxo — flor |
+|:--:|:--:|:--:|
+| ![Fotografia de referência de flor de ipê-amarelo](public/guia/amarelo-flor.webp) | ![Fotografia de referência de flor de ipê-rosa](public/guia/rosa-flor.webp) | ![Fotografia de referência de flor de ipê-roxo](public/guia/roxo-flor.webp) |
+| Forest & Kim Starr · CC BY 3.0 | Forest & Kim Starr · CC BY 3.0 | João Medeiros · CC BY 2.0 |
+
+### Como os dados fluem
+
+```mermaid
+flowchart LR
+    A["Observação e foto"] --> B["Validação e moderação"]
+    B --> C["Registro aprovado"]
+    C --> D["Mapa e galeria pública"]
+    C --> E["Histórico temporal da árvore"]
+    E -. "investigação futura, não operacional" .-> F["Exploração Sentinel-2"]
+```
+
+A hipótese de sensoriamento remoto é uma linha de estudo separada do produto publicado. Nenhum resultado científico ou detecção automática é presumido no diagrama.
+
 ## Funcionalidades e escopo
 
 - Mapa interativo, exploração espacial e cadastro fotográfico de observações.
