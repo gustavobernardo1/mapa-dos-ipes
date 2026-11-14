@@ -97,4 +97,8 @@ DATABASE_URL e DATABASE_SSL_CA_PATH são usados localmente para migrations/teste
 
 O runtime Node processa imagens com sharp e limita multipart a 4 MiB + overhead. Confirme os [limites da Vercel](https://vercel.com/docs/functions/limitations), franquias e adequação dos planos ao uso do projeto. Nenhum plano pago é exigido pelo código.
 
+## Supabase keep-alive
+
+O plano gratuito do Supabase pausa o projeto após 7 dias sem atividade (o site passa a mostrar "Serviço indisponível"). O workflow [.github/workflows/supabase-keepalive.yml](.github/workflows/supabase-keepalive.yml) consulta a RPC `estatisticas` todo dia às 06:37 (Brasília) e falha, com e-mail do GitHub, se o banco não responder. Secrets do repositório: `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. Após o deploy, defina a variável `SITE_URL` (Settings → Secrets and variables → Actions → Variables) para verificar também `/api/stats` do site. Execução manual: Actions → Supabase keep-alive → Run workflow.
+
 A infraestrutura Supabase real foi configurada e validada em 26/09/2026: migrations, PostGIS/RLS/Storage e fluxo de navegador atual/histórico passaram; fixtures foram removidas. MapTiler respondeu HTTP 200 com as origens locais. Administrador permanente criado e acesso à moderação verificado. Restam deploy e fotografia/GPS em aparelho físico. Consulte [Entrega](docs/ENTREGA.md), [ações restantes](docs/TAREFAS_MANUAIS.md), [Arquitetura](docs/ARQUITETURA.md), [Banco](docs/BANCO.md), [Segurança](docs/SEGURANCA.md), [Lançamento](docs/LANCAMENTO.md) e [Pesquisa](docs/PESQUISA.md).

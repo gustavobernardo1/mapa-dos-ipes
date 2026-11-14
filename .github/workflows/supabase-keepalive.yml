@@ -1,0 +1,70 @@
+name: Supabase keep-alive
+
+# O plano gratuito do Supabase pausa o projeto após 7 dias sem atividade, e o
+# site passa a responder "Serviço indisponível". Este workflow faz uma consulta
+# leve ao banco todo dia para mantê-lo ativo. Se o banco (ou o site, quando
+# SITE_URL estiver configurado) não responder, a execução falha e o GitHub
+# envia um e-mail.
+#
+# Secrets do repositório: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY
+# Variável opcional:      SITE_URL (ex.: https://mapadosipes.vercel.app)
+
+on:
+  schedule:
+    - cron: "37 9 * * *" # todo dia às 06:37 (Brasília)
+  workflow_dispatch:
+
+permissions:
+  actions: write # reativar o próprio agendamento (primeiro passo)
+  contents: read
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Manter o agendamento ativo
+        # Em repositórios públicos o GitHub desativa workflows agendados após
+        # 60 dias sem commits. Reativar via API evita que o ping pare sozinho.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/supabase-keepalive.yml/enable"
+
+      - name: Consultar o banco (RPC estatisticas)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::Configure os secrets SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY."
+            exit 1
+          fi
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 \
+              -X POST "$SUPABASE_URL/rest/v1/rpc/estatisticas" \
+              -H "apikey: $SUPABASE_KEY" -H "Content-Type: application/json" \
+              -d '{}' || true)
+            if [ "$code" = "200" ]; then echo "Supabase respondeu (tentativa $i)."; exit 0; fi
+            echo "Tentativa $i: HTTP $code"
+            [ "$i" -lt 5 ] && sleep 60
+          done
+          echo "::error::Supabase não respondeu. Verifique se o projeto foi pausado no painel do Supabase e restaure-o."
+          exit 1
+
+      - name: Verificar o site
+        if: ${{ vars.SITE_URL != '' }}
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${SITE_URL%/}/api/stats" || true)
+            if [ "$code" = "200" ]; then echo "Site respondeu (tentativa $i)."; exit 0; fi
+            echo "Tentativa $i: HTTP $code"
+            [ "$i" -lt 3 ] && sleep 30
+          done
+          echo "::error::$SITE_URL/api/stats não respondeu com HTTP 200."
+          exit 1
