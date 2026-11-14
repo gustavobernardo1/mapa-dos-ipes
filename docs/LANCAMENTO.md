@@ -51,6 +51,8 @@ Usar apenas fotos reais autorizadas ou imagens explicitamente ilustrativas. Não
 
 Supabase Database/PostGIS + Auth + Storage; Next.js Node na Vercel. O bucket privado fotos e suas policies são criados por migration. Variáveis públicas: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_MAPTILER_KEY opcional. Privadas no runtime: SUPABASE_SECRET_KEY e SESSION_SECRET; configurações: DATA_BACKEND=supabase e SUPABASE_STORAGE_BUCKET=fotos. DATABASE_URL é somente para migrations/testes locais. Lista exata e primeiro admin no [README](../README.md); ações restantes em [TAREFAS_MANUAIS](TAREFAS_MANUAIS.md).
 
+**Supabase keep-alive.** O plano gratuito do Supabase pausa o projeto após 7 dias sem atividade, e o site passa a mostrar "Serviço indisponível" sem carregar as árvores. O workflow [supabase-keepalive.yml](../.github/workflows/supabase-keepalive.yml) consulta a RPC `estatisticas` todo dia às 06:37 (Brasília) e falha, com e-mail do GitHub, se o banco não responder. Secrets do repositório: `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. Após o deploy, defina a variável `SITE_URL` (Settings → Secrets and variables → Actions → Variables) para verificar também `/api/stats` do site. Execução manual: Actions → Supabase keep-alive → Run workflow. Se o projeto for pausado mesmo assim, restaure-o no painel do Supabase.
+
 ## Checklist operacional
 
 - [ ] Registrar `mapadosipes.com.br` (ação e possível custo de domínio).
@@ -58,6 +60,7 @@ Supabase Database/PostGIS + Auth + Storage; Next.js Node na Vercel. O bucket pri
 - [ ] Configurar DNS conforme os valores fornecidos pela hospedagem.
 - [ ] Conectar domínio e conferir HTTPS.
 - [ ] Ajustar `NEXT_PUBLIC_SITE_URL` para o domínio final e redesploy.
+- [ ] Definir a variável `SITE_URL` do GitHub Actions com o domínio final para o keep-alive verificar o site.
 - [ ] Criar Instagram e revisar disponibilidade do nome.
 - [ ] Ativar 2FA nas contas de hospedagem, Supabase, domínio, e-mail e rede social.
 - [ ] Revisar botânica, privacidade, licenças e retenção antes de aceitar contribuições públicas.
