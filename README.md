@@ -1,3 +1,5 @@
+<p align="center"><a href="README.en.md">English</a> | <strong>Português (Brasil)</strong></p>
+
 # Mapa dos Ipês — Goiânia
 
 > **Citizen Science · Geospatial Data · Urban Ecology**
